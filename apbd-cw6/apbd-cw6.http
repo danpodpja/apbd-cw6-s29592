@@ -1,0 +1,69 @@
+@apbd_cw6_HostAddress = http://localhost:5250
+
+### Get all appointments
+GET {{apbd_cw6_HostAddress}}/api/appointments
+Accept: application/json
+
+### Filter appointments by status and patient last name
+GET {{apbd_cw6_HostAddress}}/api/appointments?status=Scheduled&patientLastName=Kowalska
+Accept: application/json
+
+### Get details of one appointment
+GET {{apbd_cw6_HostAddress}}/api/appointments/1
+Accept: application/json
+
+### 404 Not Found for a non-existing appointment
+GET {{apbd_cw6_HostAddress}}/api/appointments/9999
+Accept: application/json
+
+### Create a new appointment
+POST {{apbd_cw6_HostAddress}}/api/appointments
+Content-Type: application/json
+
+{
+  "idPatient": 1,
+  "idDoctor": 2,
+  "appointmentDate": "2026-08-20T10:30:00",
+  "reason": "Control visit"
+}
+
+### 400 Bad Request - appointment date in the past
+POST {{apbd_cw6_HostAddress}}/api/appointments
+Content-Type: application/json
+
+{
+  "idPatient": 1,
+  "idDoctor": 2,
+  "appointmentDate": "2020-01-01T10:30:00",
+  "reason": "Control visit"
+}
+
+### 409 Conflict - doctor already has an appointment at this exact date and time
+POST {{apbd_cw6_HostAddress}}/api/appointments
+Content-Type: application/json
+
+{
+  "idPatient": 2,
+  "idDoctor": 1,
+  "appointmentDate": "2026-05-20T10:30:00",
+  "reason": "Duplicate slot"
+}
+
+### Update an appointment
+PUT {{apbd_cw6_HostAddress}}/api/appointments/1
+Content-Type: application/json
+
+{
+  "idPatient": 1,
+  "idDoctor": 1,
+  "appointmentDate": "2026-05-22T12:00:00",
+  "status": "Scheduled",
+  "reason": "Rescheduled cardiology consultation",
+  "internalNotes": "Patient asked for a later hour."
+}
+
+### Delete a Scheduled appointment
+DELETE {{apbd_cw6_HostAddress}}/api/appointments/2
+
+### 409 Conflict - cannot delete a Completed appointment
+DELETE {{apbd_cw6_HostAddress}}/api/appointments/3
